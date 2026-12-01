@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCore - Modern Pharmacy Management System</title>
+    <meta name="description" content="Enterprise multi-shop pharmacy management system featuring medicine catalog, inventory batch tracking, expiry monitoring, prescription approval, and profit/loss analytics.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Sales & Profit Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" href="/css/styles.css">
+</head>
+<body>
+
+<!-- ==========================================================================
+     FULLSCREEN LOGIN PORTAL
+     ========================================================================== -->
+<div class="login-overlay" id="loginScreen">
+    <div class="login-card">
+        <div class="login-brand">
+            <div class="login-brand-icon"><svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg></div>
+            <h1>PharmaCore</h1>
+            <p>Enterprise Pharmacy Management & Clinical Suite</p>
+        </div>
+
+        <!-- Role Selector Tabs -->
+        <div class="login-role-tabs">
+            <button type="button" class="login-role-tab active" id="tabRoleAdmin" onclick="selectLoginRole('ADMIN')">
+                <span class="login-role-icon"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></span>
+                <span>Administrator</span>
+            </button>
+            <button type="button" class="login-role-tab" id="tabRoleSalesperson" onclick="selectLoginRole('SALESPERSON')">
+                <span class="login-role-icon"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+                <span>Salesperson</span>
+            </button>
+            <button type="button" class="login-role-tab" id="tabRoleCustomer" onclick="selectLoginRole('CUSTOMER')">
+                <span class="login-role-icon"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                <span>Customer</span>
+            </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+            <input type="hidden" id="loginSelectedRole" value="ADMIN">
+            <div class="login-form-group">
+                <label for="loginUsername">Account Username</label>
+                <div class="input-with-icon">
+                    <span class="input-icon"><svg class="app-icon app-icon-sm" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></span>
+                    <input type="text" id="loginUsername" placeholder="e.g. admin or karthik" required autocomplete="username" value="admin">
+                </div>
+            </div>
+            <div class="login-form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-with-icon">
+                    <span class="input-icon"><svg class="app-icon app-icon-sm" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" value="admin123">
+                </div>
+            </div>
+            <button type="submit" class="login-submit-btn" id="btnLoginSubmit">
+                <span>Sign In to Dashboard</span>
+                <span>→</span>
+            </button>
+        </form>
+
+        <!-- Quick 1-Click Demo Badges -->
+        <div class="demo-accounts-box">
+            <div class="demo-title"><svg class="app-icon app-icon-sm" style="color:var(--warning);" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Instant 1-Click Access</div>
+            <div class="demo-pills-list">
+                <button type="button" class="demo-pill-btn" onclick="quickFillAndLogin('admin', 'admin123', 'ADMIN')">
+                    <span class="badge badge-primary">ADMIN</span> <b>Admin Portal</b>
+                </button>
+                <button type="button" class="demo-pill-btn" onclick="quickFillAndLogin('karthik', 'karthik123', 'SALESPERSON')">
+                    <span class="badge badge-info">STAFF</span> <b>Sales (T. Nagar)</b>
+                </button>
+                <button type="button" class="demo-pill-btn" onclick="quickFillAndLogin('meena', 'meena123', 'SALESPERSON')">
+                    <span class="badge badge-info">STAFF</span> <b>Sales (Anna Nagar)</b>
+                </button>
+                <button type="button" class="demo-pill-btn" onclick="quickFillAndLogin('ramesh', 'ramesh123', 'CUSTOMER')">
+                    <span class="badge badge-success">CUST</span> <b>Customer (Ramesh)</b>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="app-container" id="appContainer">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg></div>
+            <div class="brand-info">
+                <h2>PharmaCore</h2>
+                <span id="sidebarRoleSub">Enterprise Suite</span>
+            </div>
+        </div>
+
+        <!-- 1. ADMINISTRATOR NAVIGATION CONTROLS -->
+        <div class="role-nav-group" id="navGroupAdmin">
+            <div class="nav-section-title">ADMINISTRATOR CONTROLS</div>
+            <ul class="nav-links">
+                <li>
+                    <a class="nav-item active" id="navItemOverview" data-tab="overview">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>Executive P&L Overview</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemAnalytics" data-tab="analytics">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Sales & Profit Charts</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemMedicines" data-tab="medicines">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                        <span>Medicine Master Data</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemShops" data-tab="shops">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>Manage Multiple Shops</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemCustomers" data-tab="customers">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        <span>Manage Customers</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemStaffAccounts" data-tab="staff-accounts">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <span>Salesperson Accounts</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemInventory" data-tab="inventory">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span>Multi-Shop Inventory</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemTransfers" data-tab="transfers">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        <span>Stock Transfers</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemAlerts" data-tab="alerts">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        <span>Expiry & Low-Stock Alerts</span>
+                        <span class="nav-badge badge-warning" id="navLowStockBadge" style="display:none;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemDiscounts" data-tab="discounts-tax">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                        <span>Discounts & Tax Config</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemReports" data-tab="reports-export">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Export Reports (CSV)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemSuppliers" data-tab="suppliers">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        <span>Suppliers & POs</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 2. SALESPERSON NAVIGATION CONTROLS -->
+        <div class="role-nav-group" id="navGroupSalesperson" style="display:none;">
+            <div class="nav-section-title">SALESPERSON CONTROLS</div>
+            <ul class="nav-links">
+                <li>
+                    <a class="nav-item active" id="navItemBilling" data-tab="billing">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"/></svg>
+                        <span>Point of Sale (Billing)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemPrescriptions" data-tab="prescriptions">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Validate Prescriptions</span>
+                        <span class="nav-badge badge-warning" id="navPendingRxBadge" style="display:none;">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemRackFinder" data-tab="rack-finder">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <span>Search & Rack Locator</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemStockAdjust" data-tab="stock-adjust">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Update Stock Quantity</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemRefunds" data-tab="refunds">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H4m0 0l5 5m-5-5l5-5"/></svg>
+                        <span>Returns & Refunds</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemPurchaseHistory" data-tab="purchase-history">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Customer Purchase History</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 3. CUSTOMER NAVIGATION CONTROLS -->
+        <div class="role-nav-group" id="navGroupCustomer" style="display:none;">
+            <div class="nav-section-title">CUSTOMER CONTROLS</div>
+            <ul class="nav-links">
+                <li>
+                    <a class="nav-item active" id="navItemOnlineShop" data-tab="online-shop">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        <span>Shop Medicines Online</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemCustPrescriptions" data-tab="cust-prescriptions">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Register Prescriptions</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemTools" data-tab="tools">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <span>Check Stock Availability</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemOrders" data-tab="orders">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        <span>My Orders & Tracking</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemRefills" data-tab="refills">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>Monthly Refill Reminders</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="nav-item" id="navItemNotifications" data-tab="notifications">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span>Order Status Notifications</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="profile-avatar" id="userAvatar">ADM</div>
+                <div class="profile-meta">
+                    <h4 id="userDisplayName">Administrator</h4>
+                    <p id="userRoleLabel">ADMIN</p>
+                </div>
+            </div>
+            <div style="margin-top: 12px;">
+                <button type="button" class="btn-logout" onclick="logout()" style="width:100%; justify-content:center;">
+                    <svg class="app-icon app-icon-sm" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg> <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+
+        <!-- Top Navigation Bar -->
+        <header class="topbar">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <span class="role-badge-pill role-badge-admin" id="headerRoleBadge">ADMINISTRATOR</span>
+                <span id="headerShopInfo" style="font-size:13px; color:var(--text-secondary); display:none;">All Store Branches</span>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="system-status">
+                    <div class="status-dot"></div>
+                    <span id="topbarStatusText">PharmaCore Online (Session Active)</span>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="logout()" style="padding:6px 12px; font-size:12px;">
+                    Switch Account
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Workspace Content -->
+        <main class="workspace">
+
+            <!-- 1. OVERVIEW VIEW -->
+            <section class="view-section" id="view-overview">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Pharmacy Operations Center</h1>
+                        <p>Real-time metrics, prescription controls, inventory alerts, and branch performance.</p>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Medicine Catalog</span>
+                            <div class="metric-icon-box" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="kpiTotalMeds">0</div>
+                        <div class="metric-subtext">Registered formulations</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Shop Branches</span>
+                            <div class="metric-icon-box" style="background: rgba(6, 182, 212, 0.15); color: #22d3ee;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="kpiTotalShops">0</div>
+                        <div class="metric-subtext">Active store locations</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Total Stock Units</span>
+                            <div class="metric-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #34d399;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="kpiTotalStock">0</div>
+                        <div class="metric-subtext">Units across all batches</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Reorder Alerts</span>
+                            <div class="metric-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="kpiLowStockAlerts" style="color: var(--warning);">0</div>
+                        <div class="metric-subtext">Items at/below reorder level</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Total Sales Revenue</span>
+                            <div class="metric-icon-box" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">₹</div>
+                        </div>
+                        <div class="metric-value" id="kpiTotalRevenue" style="color: var(--success);">₹0.00</div>
+                        <div class="metric-subtext">Completed sales transactions</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Net Profit</span>
+                            <div class="metric-icon-box" style="background: rgba(99, 102, 241, 0.15); color: #818cf8;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="kpiNetProfit" style="color: var(--primary-light);">₹0.00</div>
+                        <div class="metric-subtext">Selling price minus cost</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Banner -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions & SRS Demos</h3>
+                    </div>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="switchTab('billing')">
+                            <span>New Sale / Billing (POS)</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('prescriptions')">
+                            <span>Prescriptions Queue</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('transfers')">
+                            <span>Stock Transfer</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('analytics')">
+                            <span>Profit / Loss Charts</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="switchTab('tools')">
+                            <span>Check Availability</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. BILLING / POINT OF SALE VIEW (SRS #6) -->
+            <section class="view-section" id="view-billing" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Point of Sale & Billing</h1>
+                        <p>Process customer sales. Prescription-only medicines are strictly blocked without an approved prescription.</p>
+                    </div>
+                </div>
+
+                <!-- Sale Blocked Demo Warning Banner -->
+                <div class="sale-blocked-alert" id="saleBlockedAlert">
+                    <div class="alert-icon"><svg class="app-icon" style="color:var(--danger);" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                    <div>
+                        <strong id="saleBlockedTitle">Sale blocked: prescription required</strong>
+                        <span id="saleBlockedDesc">This medicine is restricted under statutory regulations. A doctor's prescription must be uploaded by the customer and approved by a salesperson before sale.</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px;">
+                    <!-- Billing Form Card: Multi-Item Cart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Create Sales Bill</h3>
+                            <span class="rx-badge-pill" id="posRxBadge" style="display:none;"><span class="badge badge-warning">Rx Prescription Required</span></span>
+                        </div>
+
+                        <form id="posForm" onsubmit="return false;">
+                            <div class="form-grid">
+                                <div>
+                                    <label class="form-label" for="posShopSelect">Store Branch *</label>
+                                    <select class="form-control form-select" id="posShopSelect" required onchange="onPosShopChange()"></select>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="posSalespersonSelect">Salesperson</label>
+                                    <select class="form-control form-select" id="posSalespersonSelect"></select>
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="posCustomerSelect">Customer</label>
+                                    <select class="form-control form-select" id="posCustomerSelect" onchange="onPosCustomerChange()"></select>
+                                </div>
+                            </div>
+
+                            <!-- Add Medicine Row -->
+                            <div style="background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.2); border-radius:10px; padding:16px; margin-top:16px;">
+                                <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary-light); margin-bottom:12px;">Add Medicine to Bill</div>
+                                <div style="display:grid; grid-template-columns:1fr 80px 100px auto; gap:10px; align-items:end;">
+                                    <div>
+                                        <label class="form-label" style="margin-bottom:4px;">Medicine &amp; Batch</label>
+                                        <select class="form-control form-select" id="posStockSelect" onchange="onPosStockSelectChange()"></select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" style="margin-bottom:4px;">Qty</label>
+                                        <input type="number" min="1" value="1" class="form-control" id="posQuantity" style="text-align:center;" oninput="calculatePosTotal()">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" style="margin-bottom:4px;">Unit Price</label>
+                                        <input type="text" readonly class="form-control" id="posUnitPriceDisplay" value="&#8377;0.00" style="color:var(--success); font-weight:700;">
+                                    </div>
+                                    <div style="padding-bottom:2px;">
+                                        <button type="button" class="btn btn-primary" onclick="addItemToCart()" style="height:42px; white-space:nowrap;">
+                                            <svg class="app-icon app-icon-sm" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                            Add to Bill
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Rx Group -->
+                                <div id="posPrescriptionGroup" style="display:none; margin-top:12px; background:rgba(244,63,94,0.06); padding:12px; border-radius:8px; border:1px solid rgba(244,63,94,0.2);">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                        <label class="form-label" style="color:#fecdd3; margin-bottom:0;">Attach Approved Prescription *</label>
+                                        <a href="#" style="font-size:12px; color:var(--cyan-accent);" onclick="switchTab('prescriptions'); return false;">+ Upload/Verify Rx</a>
+                                    </div>
+                                    <select class="form-control form-select" id="posPrescriptionSelect">
+                                        <option value="">-- None (will block Rx medicines) --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Cart Table -->
+                            <div style="margin-top:16px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                    <span style="font-size:13px; font-weight:600; color:var(--text-secondary);">Bill Line Items (<span id="cartItemCount">0</span> items)</span>
+                                    <button type="button" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="clearBillCart()">Clear All</button>
+                                </div>
+                                <div id="billCartContainer" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-color); border-radius:8px; min-height:80px; overflow:hidden;">
+                                    <div id="billCartEmpty" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                                        No items added yet. Select a medicine and click <strong>Add to Bill</strong>.
+                                    </div>
+                                    <table class="data-table" id="billCartTable" style="display:none;">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Medicine</th>
+                                                <th>Batch</th>
+                                                <th style="text-align:center;">Qty</th>
+                                                <th style="text-align:right;">Unit Price</th>
+                                                <th style="text-align:right;">Line Total</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="billCartTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div style="margin-top:16px; padding:16px; background:rgba(255,255,255,0.03); border-radius:8px; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border-color);">
+                                <div>
+                                    <div style="font-size:12px; color:var(--text-secondary);">Cart Subtotal</div>
+                                    <div id="posTotalDisplay" style="color:var(--success); font-size:22px; font-weight:800;">&#8377;0.00</div>
+                                </div>
+                                <div style="display:flex; gap:12px;">
+                                    <button type="button" class="btn btn-secondary" onclick="demoBlockTest()">Simulate Rx Block</button>
+                                    <button type="button" class="btn btn-primary" id="btnProceedPayment" onclick="openPaymentModal()" disabled style="opacity:0.6;">
+                                        <svg class="app-icon app-icon-sm" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                        Proceed to Payment
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right: Receipt + Recent Sales -->
+                    <div>
+                        <div class="receipt-box" id="posReceiptBox">
+                            <div class="receipt-header">
+                                <h3 style="color:#fff;">PHARMACORE RECEIPT</h3>
+                                <p id="recShopName" style="color:var(--cyan-accent); font-size:12px;">Branch Name</p>
+                                <p id="recDateTime" style="font-size:11px; color:var(--text-muted);"></p>
+                            </div>
+                            <div style="font-size:12px; margin-bottom:12px;">
+                                <p><strong>Bill #:</strong> <span id="recBillId"></span></p>
+                                <p><strong>Customer:</strong> <span id="recCustomer"></span></p>
+                                <p><strong>Prescription:</strong> <span id="recPrescription"></span></p>
+                                <p><strong>Payment:</strong> <span id="recPayment"></span></p>
+                            </div>
+                            <table style="width:100%; font-size:12px; margin-bottom:12px; border-top:1px dashed #334155; border-bottom:1px dashed #334155; padding:8px 0;">
+                                <tbody id="recItemsBody"></tbody>
+                            </table>
+                            <div style="text-align:right; font-size:11px; color:var(--text-secondary); margin-bottom:4px;">
+                                <span>Discount: -<span id="recDiscount">&#8377;0.00</span></span>
+                                &nbsp;&nbsp;
+                                <span>Tax: +<span id="recTax">&#8377;0.00</span></span>
+                            </div>
+                            <div style="text-align:right; font-size:14px; font-weight:700; color:#34d399;">
+                                Total: <span id="recTotalAmount"></span>
+                            </div>
+                        </div>
+
+                        <div class="card" style="margin-top:20px;">
+                            <div class="card-header">
+                                <h3 class="card-title">Recent Sales</h3>
+                                <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="loadSalesHistory()">Refresh</button>
+                            </div>
+                            <div class="table-responsive" style="max-height:360px; overflow-y:auto;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Branch</th>
+                                            <th>Customer</th>
+                                            <th>Items</th>
+                                            <th>Total</th>
+                                            <th>Rx</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="salesTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. PRESCRIPTIONS VIEW (SRS #8) -->
+            <section class="view-section" id="view-prescriptions" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Prescription Upload & Verification</h1>
+                        <p>Customer uploads prescription document, salesperson verifies and approves or rejects.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px;">
+                    <!-- Customer Upload Panel -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Upload Prescription Document</h3>
+                            <span class="tag badge-info">Customer Action</span>
+                        </div>
+                        <form id="uploadRxForm" onsubmit="submitPrescriptionUpload(event)">
+                            <div class="form-grid">
+                                <div class="form-group-full">
+                                    <label class="form-label" for="rxCustomerSelect">Customer *</label>
+                                    <select class="form-control form-select" id="rxCustomerSelect" required></select>
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="rxDocFile">Prescription Document / File Name *</label>
+                                    <input type="text" class="form-control" id="rxDocFile" required placeholder="e.g. dr_ramesh_prescription_azithral.pdf">
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="rxNotes">Doctor's Prescribed Medicines & Notes</label>
+                                    <textarea class="form-control" id="rxNotes" rows="3" placeholder="e.g. Tab. Azithral 500mg - 1 strip (1 tab daily after food)"></textarea>
+                                </div>
+                            </div>
+                            <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+                                <button type="submit" class="btn btn-primary">
+                                    <span>Upload Prescription (Pending Review)</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Salesperson Review Queue -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Pending Clinical Verification Queue</h3>
+                            <span class="tag badge-warning">Salesperson Review</span>
+                        </div>
+                        <div id="pendingRxQueueList" style="max-height:480px; overflow-y:auto;">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full Prescriptions History Table -->
+                <div class="card" style="margin-top:24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">All Prescriptions Ledger</h3>
+                        <div class="filter-bar">
+                            <select class="form-control form-select" id="rxStatusFilter" style="width:160px;" onchange="loadPrescriptions()">
+                                <option value="">All Statuses</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="APPROVED">APPROVED</option>
+                                <option value="REJECTED">REJECTED</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Customer</th>
+                                    <th>Contact</th>
+                                    <th>Document</th>
+                                    <th>Prescribed Details</th>
+                                    <th>Uploaded</th>
+                                    <th>Status</th>
+                                    <th>Verified By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allRxTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. STOCK TRANSFERS VIEW (SRS #10) -->
+            <section class="view-section" id="view-transfers" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Inter-Branch Stock Transfers</h1>
+                        <p>Transfer stock between shop branches. Transfers are transactional and blocked if source shop has insufficient quantity.</p>
+                    </div>
+                </div>
+
+                <!-- Transfer Blocked Alert -->
+                <div class="sale-blocked-alert" id="transferBlockedAlert">
+                    <div class="alert-icon"><svg class="app-icon" style="color:var(--danger);" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div>
+                    <div>
+                        <strong id="transferBlockedTitle">Stock transfer blocked: insufficient quantity</strong>
+                        <span id="transferBlockedDesc">Source shop does not have enough stock to fulfill this transfer. Transaction has been rolled back safely.</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px;">
+                    <!-- Transfer Form Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Initiate Stock Transfer</h3>
+                            <span class="tag badge-info">@Transactional</span>
+                        </div>
+
+                        <form id="transferForm" onsubmit="submitStockTransfer(event)">
+                            <div class="form-grid">
+                                <div class="form-group-full">
+                                    <label class="form-label" for="transferMedSelect">Medicine *</label>
+                                    <select class="form-control form-select" id="transferMedSelect" required onchange="onTransferMedicineChange()"></select>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="transferSourceShop">Source Shop (From) *</label>
+                                    <select class="form-control form-select" id="transferSourceShop" required onchange="onTransferSourceShopChange()"></select>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="transferDestShop">Destination Shop (To) *</label>
+                                    <select class="form-control form-select" id="transferDestShop" required></select>
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="transferBatchSelect">Batch Number (Available Stock) *</label>
+                                    <select class="form-control form-select" id="transferBatchSelect" required onchange="onTransferBatchChange()"></select>
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="transferQuantity">Transfer Quantity *</label>
+                                    <input type="number" min="1" class="form-control" id="transferQuantity" required placeholder="Units to move">
+                                    <p id="transferSourceAvailNotice" style="font-size:12px; color:var(--cyan-accent); margin-top:4px;"></p>
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="transferNotes">Transfer Reason / Notes</label>
+                                    <input type="text" class="form-control" id="transferNotes" placeholder="e.g. Stock balancing for high demand">
+                                </div>
+                            </div>
+                            <div style="margin-top:20px; display:flex; gap:12px; justify-content:flex-end;">
+                                <button type="button" class="btn btn-secondary" onclick="demoTestTransferBlock()">
+                                    <span>Simulate Transfer Block</span>
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <span>Execute Stock Transfer</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Transfer History Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Transfer Audit History</h3>
+                            <button class="btn btn-secondary" style="padding:4px 8px; font-size:12px;" onclick="loadTransfers()">Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Medicine</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Batch</th>
+                                        <th>Quantity</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transfersTableBody">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. SALES & PROFIT/LOSS ANALYTICS VIEW (SRS #11) -->
+            <section class="view-section" id="view-analytics" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Sales & Profit/Loss Financial Dashboard</h1>
+                        <p>Real-time analytics showing sales revenue, cost of goods sold, profit margin, and performance charts.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="loadAnalyticsDashboard()">
+                            <span>Refresh Charts</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Financial Metric Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Gross Revenue</span>
+                            <div class="metric-icon-box" style="background:rgba(16,185,129,0.15); color:#34d399;">₹</div>
+                        </div>
+                        <div class="metric-value" id="dashTotalRevenue" style="color:var(--success);">₹0.00</div>
+                        <div class="metric-subtext">Total sales receipts</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Cost of Goods Sold</span>
+                            <div class="metric-icon-box" style="background:rgba(244,63,94,0.15); color:#fb7185;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="dashTotalCost" style="color:var(--danger);">₹0.00</div>
+                        <div class="metric-subtext">Stock purchase expenses</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Net Profit</span>
+                            <div class="metric-icon-box" style="background:rgba(99,102,241,0.15); color:#818cf8;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="dashNetProfit" style="color:var(--primary-light);">₹0.00</div>
+                        <div class="metric-subtext">Revenue minus cost</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-header">
+                            <span class="metric-title">Profit Margin</span>
+                            <div class="metric-icon-box" style="background:rgba(6,182,212,0.15); color:#22d3ee;"><svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div>
+                        </div>
+                        <div class="metric-value" id="dashProfitMargin" style="color:var(--cyan-accent);">0%</div>
+                        <div class="metric-subtext">Overall return on sales</div>
+                    </div>
+                </div>
+
+                <!-- 3 SRS CHARTS GRID -->
+                <div class="charts-grid">
+                    <!-- Chart 1: Sales & Profit by Date -->
+                    <div class="chart-card">
+                        <h4>Sales &amp; Profit Trends by Date</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="chartSalesByDate"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Sales by Category -->
+                    <div class="chart-card">
+                        <h4>Sales Breakdown by Category</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="chartSalesByCategory"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Sales by Shop -->
+                    <div class="chart-card">
+                        <h4>Sales Breakdown by Store Branch</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="chartSalesByShop"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. MEDICINES MASTER VIEW -->
+            <section class="view-section" id="view-medicines" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Medicine Master Catalog</h1>
+                        <p>Manage pharmaceutical formulations, therapeutic categories, pricing, and prescription rules.</p>
+                    </div>
+                    <div class="admin-only">
+                        <button class="btn btn-primary" id="btnAddMedicine" onclick="openAddMedicineModal()">
+                            <span>Add New Medicine</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Medicines</h3>
+                        <div class="filter-bar">
+                            <div class="search-input-wrap">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                <input type="text" class="form-control" id="searchMedicineInput" placeholder="Search by name..." oninput="onMedicineSearchInput(event)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table" id="medicinesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Medicine Name</th>
+                                    <th>Category</th>
+                                    <th>Manufacturer</th>
+                                    <th>Selling Price</th>
+                                    <th>Prescription</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicinesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. SHOPS & STAFF VIEW (SRS #9) -->
+            <section class="view-section" id="view-shops" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Shop Branches & Assigned Salespersons</h1>
+                        <p>Manage store branches and salesperson accounts assigned per shop.</p>
+                    </div>
+                    <div class="admin-only" style="display:flex; gap:12px;">
+                        <button class="btn btn-secondary" onclick="openAddSalespersonModal()">
+                            <span>Assign Staff</span>
+                        </button>
+                        <button class="btn btn-primary" id="btnAddShop" onclick="openAddShopModal()">
+                            <span>Add Store Branch</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="metrics-grid" id="shopsContainer">
+                    <!-- Populated dynamically by JS with assigned salespersons list -->
+                </div>
+            </section>
+
+            <!-- 8. INVENTORY & STOCK VIEW -->
+            <section class="view-section" id="view-inventory" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Inventory & Stock Batches</h1>
+                        <p>Track medicine quantities per batch, monitor rack coordinates, expiry dates, and unit costs.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" id="btnAddStock" onclick="openAddStockModal()">
+                            <span>Add Stock Batch</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Stock Batch Ledger</h3>
+                        <div class="filter-bar">
+                            <select class="form-control form-select" id="stockShopFilter" style="width:180px;" onchange="onStockFilterChange()">
+                                <option value="">All Branches</option>
+                            </select>
+                            <select class="form-control form-select" id="stockMedFilter" style="width:200px;" onchange="onStockFilterChange()">
+                                <option value="">All Medicines</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="data-table" id="stocksTable">
+                            <thead>
+                                <tr>
+                                    <th>Batch #</th>
+                                    <th>Medicine</th>
+                                    <th>Branch</th>
+                                    <th>Quantity</th>
+                                    <th>Expiry Date</th>
+                                    <th>Rack Location</th>
+                                    <th>Cost Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stocksTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. ALERTS & REORDERS VIEW (SRS #7) -->
+            <section class="view-section" id="view-alerts" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Alerts & Reorder Dashboard</h1>
+                        <p>Instant visual warning query for low stock levels and expiring batches on the Admin dashboard.</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <div>
+                        <div class="card-header">
+                            <h3 class="card-title" style="color: var(--warning);">Low Stock Alerts (At or below Reorder Level)</h3>
+                        </div>
+                        <div id="lowStockAlertsList"></div>
+                    </div>
+
+                    <div>
+                        <div class="card-header">
+                            <h3 class="card-title" style="color: var(--danger);">Expiry Warnings (Expiring within 60 Days / Expired)</h3>
+                        </div>
+                        <div id="expiringAlertsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. TOOLS & AVAILABILITY VIEW (SRS #12) -->
+            <section class="view-section" id="view-tools" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Medicine Stock Availability Checker</h1>
+                        <p>Customer and staff portal to query real-time medicine availability across all branches.</p>
+                    </div>
+                </div>
+
+                <!-- Customer Stock Availability Checker -->
+                <div class="tool-panel customer-tools">
+                    <h3 style="font-size:18px; color:#fff; margin-bottom:8px;"> Multi-Branch Medicine Availability Checker</h3>
+                    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Check real-time unexpired medicine stock availability across all branches with shelf rack coordinates.</p>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+                        <select class="form-control form-select" id="availMedSelect" style="width:320px;"></select>
+                        <button class="btn btn-secondary" id="btnCheckAvail" onclick="checkMedicineAvailability()">Check Availability</button>
+                    </div>
+                    <div class="rack-finder-result" id="availResultBox" style="display:none; margin-top:16px;"></div>
+                </div>
+
+                <!-- Salesperson Rack Locator -->
+                <div class="tool-panel sales-tools" style="margin-top:24px;">
+                    <h3 style="font-size:18px; color:#fff; margin-bottom:8px;">Salesperson Shelf Rack Locator</h3>
+                    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">Quickly locate where a medicine is physically placed in any shop branch.</p>
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+                        <select class="form-control form-select" id="rackShopSelect" style="width:220px;"></select>
+                        <select class="form-control form-select" id="rackMedSelect" style="width:240px;"></select>
+                        <button class="btn btn-primary" id="btnLookupRack" onclick="lookupRackNumber()">Find Shelf Rack</button>
+                    </div>
+                    <div class="rack-finder-result" id="rackResultBox" style="display:none; margin-top:16px;"></div>
+                </div>
+            </section>
+
+            <!-- 11. ADMIN: CUSTOMERS MANAGEMENT VIEW -->
+            <section class="view-section" id="view-customers" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Customer Directory & Management</h1>
+                        <p>View registered pharmacy patients, manage contact details, delivery addresses, and prescriptions.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openCustomerModal()">
+                            <span>Add Customer</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registered Customers</h3>
+                        <input type="text" class="form-control" id="customerSearchInput" placeholder="Search by name or phone..." style="width:260px;" oninput="filterCustomerTable()">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer ID</th>
+                                    <th>Full Name</th>
+                                    <th>Contact Phone</th>
+                                    <th>Email</th>
+                                    <th>Delivery Address</th>
+                                    <th>Prescriptions</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 12. ADMIN: SALESPERSON ACCOUNTS & PERMISSIONS VIEW -->
+            <section class="view-section" id="view-staff-accounts" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Salesperson Accounts & Role Permissions</h1>
+                        <p>Provision staff credentials, assign store branches, and configure granular POS/inventory permissions.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openCreateStaffModal()">
+                            <span>Create Staff Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Active Sales Staff & Credentials</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff ID</th>
+                                    <th>Staff Name</th>
+                                    <th>Assigned Shop</th>
+                                    <th>Contact Phone</th>
+                                    <th>Permissions</th>
+                                    <th>Account Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffAccountsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 13. ADMIN: CONFIGURE DISCOUNTS & TAX VIEW -->
+            <section class="view-section" id="view-discounts-tax" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Discounts & Tax Configuration</h1>
+                        <p>Set statutory GST tax slabs, maximum allowed salesperson discounts, and store promotion rules.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="saveDiscountTaxSettings()">
+                            <span>Save Configuration</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Discount Rules &amp; RBAC Gating</h3>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group-full">
+                                <label class="form-label">Max Authorized Salesperson Discount (%)</label>
+                                <input type="number" class="form-control" id="cfgMaxDiscount" value="15" min="0" max="100">
+                                <small style="color:var(--text-muted);">Discounts above this threshold require Administrator override.</small>
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label">Active Promotion Campaign Code</label>
+                                <input type="text" class="form-control" id="cfgPromoCode" value="HEALTH10">
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label">Promo Discount Percentage (%)</label>
+                                <input type="number" class="form-control" id="cfgPromoPercent" value="10" min="0" max="50">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Statutory Tax &amp; GST Slabs</h3>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group-full">
+                                <label class="form-label">Standard Medicine GST Rate (%)</label>
+                                <input type="number" class="form-control" id="cfgDefaultTax" value="12" min="0" max="28">
+                                <small style="color:var(--text-muted);">Applicable on Schedule H & general formulations.</small>
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label">Life-Saving Drugs Concessional GST (%)</label>
+                                <input type="number" class="form-control" id="cfgConcessionTax" value="5" min="0" max="12">
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label">Medical Devices & OTC GST (%)</label>
+                                <input type="number" class="form-control" id="cfgOtcTax" value="18" min="0" max="28">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 14. ADMIN: EXPORT REPORTS VIEW -->
+            <section class="view-section" id="view-reports-export" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Financial &amp; Clinical Audit Reports</h1>
+                        <p>Generate on-screen analytics, review itemized ledger records, and export verified audit reports.</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Report Configuration Panel -->
+                <div class="report-generator-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:14px; margin-bottom:16px;">
+                        <div>
+                            <h3 style="color:#fff; font-size:16px; font-weight:700;">Audit Report Generation Console</h3>
+                            <p style="font-size:12px; color:var(--text-secondary);">Select report type and filters to compile live transaction records, valuation matrices, and clinical alerts.</p>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportDateRange('all')">All Time</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportDateRange('today')">Today</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportDateRange('week')">Last 7 Days</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportDateRange('month')">This Month</button>
+                        </div>
+                    </div>
+
+                    <div class="report-controls-bar">
+                        <div class="form-group" style="flex:1.5; min-width:220px; margin-bottom:0;">
+                            <label class="form-label" for="reportTypeSelect">Report Classification *</label>
+                            <select id="reportTypeSelect" class="form-select">
+                                <option value="sales">Sales Audit Ledger (Revenue &amp; Margin)</option>
+                                <option value="inventory">Inventory Holding &amp; Valuation</option>
+                                <option value="expiry">Expiry Risk &amp; Reorder Alerts</option>
+                                <option value="profit-loss">Consolidated Profit &amp; Loss Statement</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="flex:1.2; min-width:180px; margin-bottom:0;">
+                            <label class="form-label" for="reportShopSelect">Store Branch Scope</label>
+                            <select id="reportShopSelect" class="form-select">
+                                <option value="">All Locations (Consolidated)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="flex:1; min-width:140px; margin-bottom:0;">
+                            <label class="form-label" for="reportStartDate">Date From</label>
+                            <input type="date" id="reportStartDate" class="form-control">
+                        </div>
+
+                        <div class="form-group" style="flex:1; min-width:140px; margin-bottom:0;">
+                            <label class="form-label" for="reportEndDate">Date To</label>
+                            <input type="date" id="reportEndDate" class="form-control">
+                        </div>
+
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button type="button" class="btn btn-primary" id="btnRunReport" onclick="runReportGeneration()" style="height:44px; padding:0 20px;">
+                                <svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Generate Report</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="exportDataReport(document.getElementById('reportTypeSelect').value)" style="height:44px;" title="Export selected report as CSV">
+                                <svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                <span>Export CSV</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="window.print()" style="height:44px;" title="Print or save as PDF">
+                                <svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                <span>Print / PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Export Tiles -->
+                <div class="feature-cards-grid" style="margin-bottom:24px;">
+                    <div class="feature-action-card">
+                        <div>
+                            <div style="color:var(--primary-light); margin-bottom:10px;">
+                                <svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            </div>
+                            <h3 style="color:#fff; font-size:16px; margin-bottom:6px;">Sales Audit Ledger</h3>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Itemized transactions with invoice IDs, medicine batches, shop locations, payment methods, and net revenue.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportDataReport('sales')">Download Sales CSV</button>
+                    </div>
+
+                    <div class="feature-action-card">
+                        <div>
+                            <div style="color:var(--cyan-accent); margin-bottom:10px;">
+                                <svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                            </div>
+                            <h3 style="color:#fff; font-size:16px; margin-bottom:6px;">Inventory Valuation</h3>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Stock balances across all stores, unit purchase costs, selling MRP, shelf coordinates, and total holding capital.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportDataReport('inventory')">Download Inventory CSV</button>
+                    </div>
+
+                    <div class="feature-action-card">
+                        <div>
+                            <div style="color:var(--warning); margin-bottom:10px;">
+                                <svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </div>
+                            <h3 style="color:#fff; font-size:16px; margin-bottom:6px;">Expiry &amp; Reorder Alert</h3>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Critical near-expiry medicine batches (&lt;60 days) and low-stock formulations requiring replenishment.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportDataReport('expiry')">Download Expiry CSV</button>
+                    </div>
+
+                    <div class="feature-action-card">
+                        <div>
+                            <div style="color:var(--success); margin-bottom:10px;">
+                                <svg class="app-icon app-icon-lg" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <h3 style="color:#fff; font-size:16px; margin-bottom:6px;">Profit &amp; Loss Statement</h3>
+                            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Executive financial breakdown detailing gross revenues, cost of goods (COGS), discounts, and net margin.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="exportDataReport('profit-loss')">Download P&amp;L CSV</button>
+                    </div>
+                </div>
+
+                <!-- On-Screen Report Preview Container -->
+                <div id="reportPreviewContainer" class="report-preview-panel">
+                    <div style="text-align:center; padding:48px 24px; color:var(--text-secondary);">
+                        <svg class="app-icon app-icon-lg" style="margin-bottom:12px; color:var(--primary-light); width:40px; height:40px;" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <h3 style="color:#fff; font-size:18px; margin-bottom:8px;">No Report Generated Yet</h3>
+                        <p style="font-size:13px; max-width:480px; margin:0 auto 20px;">Select your preferred report classification and store branch above, then click <strong>Generate Report</strong> to review verified audit ledger balances on screen.</p>
+                        <button type="button" class="btn btn-primary" onclick="runReportGeneration()">Generate Sales Report Now</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 15. ADMIN: SUPPLIERS & PURCHASE ORDERS VIEW -->
+            <section class="view-section" id="view-suppliers" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Suppliers & Purchase Order Management</h1>
+                        <p>Maintain pharmaceutical vendor records, monitor purchase orders, and track credit / payment terms.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openSupplierModal()">
+                            <span>Add Supplier</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registered Suppliers & Payment Terms</h3>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier ID</th>
+                                    <th>Company / Agency</th>
+                                    <th>Contact Person</th>
+                                    <th>Phone / Email</th>
+                                    <th>Payment Terms</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 16. SALESPERSON: SEARCH & RACK LOCATOR VIEW -->
+            <section class="view-section" id="view-rack-finder" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Medicine Search & Shelf Rack Locator</h1>
+                        <p>Locate exact rack numbers (e.g. RACK-A1, RACK-B2) instantly during counter dispensing.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-bottom:20px;">
+                        <input type="text" class="form-control" id="rackSearchInput" placeholder=" Type medicine name or formulation..." style="flex:1; min-width:280px;" oninput="liveRackSearch()">
+                        <select class="form-control form-select" id="rackShopSelectQuick" style="width:240px;" onchange="liveRackSearch()"></select>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine Name</th>
+                                    <th>Category</th>
+                                    <th>Branch</th>
+                                    <th>Shelf Rack Number</th>
+                                    <th>Available Units</th>
+                                    <th>Batch #</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rackFinderTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 17. SALESPERSON: STOCK ADJUSTMENT VIEW -->
+            <section class="view-section" id="view-stock-adjust" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Update Stock Quantity & Adjustments</h1>
+                        <p>Receive incoming medicine stock or record damaged / expired units with audit reasons.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="max-width:700px; margin:0 auto;">
+                    <div class="card-header">
+                        <h3 class="card-title">Stock Quantity Ledger Entry</h3>
+                    </div>
+                    <form id="salesStockAdjustForm" onsubmit="handleSalesStockAdjust(event)">
+                        <div class="form-grid">
+                            <div class="form-group-full">
+                                <label class="form-label" for="adjustBatchSelect">Select Stock Batch *</label>
+                                <select class="form-control form-select" id="adjustBatchSelect" required onchange="onAdjustBatchChange()"></select>
+                            </div>
+                            <div>
+                                <label class="form-label">Current Quantity on Shelf</label>
+                                <input type="text" class="form-control" id="adjustCurrentQty" readonly value="--" style="background:rgba(255,255,255,0.04);">
+                            </div>
+                            <div>
+                                <label class="form-label" for="adjustQuantityDelta">Quantity Change (+ or -) *</label>
+                                <input type="number" class="form-control" id="adjustQuantityDelta" required placeholder="e.g. +50 or -5">
+                            </div>
+                            <div class="form-group-full">
+                                <label class="form-label" for="adjustReasonSelect">Adjustment Reason *</label>
+                                <select class="form-control form-select" id="adjustReasonSelect" required>
+                                    <option value="RECEIVED_NEW_STOCK">Receive New Stock Delivery (+)</option>
+                                    <option value="DAMAGED_WRITE_OFF">Mark Damaged / Spilled (-)</option>
+                                    <option value="EXPIRED_DISPOSAL">Mark Expired &amp; Disposed (-)</option>
+                                    <option value="INVENTORY_RECOUNT">Physical Stock Audit Correction</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+                            <button type="submit" class="btn btn-primary">Confirm Stock Update</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 18. SALESPERSON: RETURNS & REFUNDS VIEW -->
+            <section class="view-section" id="view-refunds" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Returns & Refunds Processing</h1>
+                        <p>Process customer medicine returns, compute refunds, and safely return non-expired items to stock.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="max-width:800px; margin:0 auto;">
+                    <div class="card-header">
+                        <h3 class="card-title">Return &amp; Refund Transaction Lookup</h3>
+                    </div>
+                    <div style="display:flex; gap:12px; margin-bottom:20px;">
+                        <input type="number" class="form-control" id="refundInvoiceInput" placeholder="Enter Transaction / Invoice ID (e.g. 1)..." style="flex:1;">
+                        <button type="button" class="btn btn-primary" onclick="lookupInvoiceForRefund()">Find Invoice</button>
+                    </div>
+                    <div id="refundInvoiceDetailsBox" style="display:none; background:rgba(30,41,59,0.5); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+                        <!-- Dynamic refund items populated via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 19. SALESPERSON: CUSTOMER PURCHASE HISTORY VIEW -->
+            <section class="view-section" id="view-purchase-history" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Customer Purchase History</h1>
+                        <p>Lookup previous customer purchases, verify medications dispensed, and track repeat prescriptions.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; gap:16px; margin-bottom:20px;">
+                        <input type="text" class="form-control" id="historyPhoneInput" placeholder=" Search customer phone number or name..." style="flex:1;">
+                        <button class="btn btn-primary" onclick="searchCustomerHistory()">Search History</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Bill #</th>
+                                    <th>Date & Time</th>
+                                    <th>Customer</th>
+                                    <th>Store Branch</th>
+                                    <th>Payment Mode</th>
+                                    <th>Total Amount</th>
+                                    <th>Receipt</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 20. CUSTOMER: ONLINE SHOPPING VIEW -->
+            <section class="view-section" id="view-online-shop" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Online Medicine Store</h1>
+                        <p>Order authentic medicines with prescription verification and doorstep delivery.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openCartDrawer()">
+                            <span>View Cart (<span id="cartCountBadge">0</span>)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filters & Search -->
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-secondary active-pill" onclick="filterOnlineCatalog('ALL')">All Formulations</button>
+                        <button class="btn btn-secondary" onclick="filterOnlineCatalog('Analgesic')">Analgesics &amp; Fever</button>
+                        <button class="btn btn-secondary" onclick="filterOnlineCatalog('Antibiotic')">Antibiotics</button>
+                    </div>
+                    <input type="text" class="form-control" id="shopSearchInput" placeholder="Search catalog medicines..." style="width:260px;" oninput="searchOnlineCatalog()">
+                </div>
+
+                <div class="feature-cards-grid" id="onlineShopProductsGrid"></div>
+            </section>
+
+            <!-- 21. CUSTOMER: REGISTER PRESCRIPTIONS VIEW -->
+            <section class="view-section" id="view-cust-prescriptions" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Register & Upload Prescriptions</h1>
+                        <p>Submit doctor's prescription for clinical verification by licensed pharmacy staff.</p>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:24px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Upload Prescription Document</h3>
+                        </div>
+                        <form id="custRxUploadForm" onsubmit="handleCustomerRxUpload(event)">
+                            <div class="form-grid">
+                                <div class="form-group-full">
+                                    <label class="form-label" for="custRxDoctorName">Doctor's Name / Clinic *</label>
+                                    <input type="text" class="form-control" id="custRxDoctorName" required placeholder="e.g. Dr. K. Sharma, Apollo Clinics">
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="custRxFileName">Prescription File (PDF / Image) *</label>
+                                    <input type="file" class="form-control" id="custRxFileInput">
+                                    <input type="text" class="form-control" id="custRxFileName" placeholder="or filename: prescription_oct2026.pdf" style="margin-top:6px;">
+                                </div>
+                                <div class="form-group-full">
+                                    <label class="form-label" for="custRxNotes">Prescribed Medication &amp; Dosage Instructions</label>
+                                    <textarea class="form-control" id="custRxNotes" rows="3" placeholder="e.g. Azithral 500mg, 1 tablet daily for 5 days post meals"></textarea>
+                                </div>
+                            </div>
+                            <div style="margin-top:16px;">
+                                <button type="submit" class="btn btn-primary" style="width:100%;">Upload Prescription for Review</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Prescription Verification Tracker</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Rx ID</th>
+                                        <th>Prescription Details</th>
+                                        <th>Status</th>
+                                        <th>Verification Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="custRxStatusTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 22. CUSTOMER: MY ORDERS & TRACKING VIEW -->
+            <section class="view-section" id="view-orders" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>My Online Orders & Live Tracking</h1>
+                        <p>Track delivery status, view invoices, and request returns or cancellations.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Order History &amp; Tracking</h3>
+                    </div>
+                    <div id="customerOrdersList"></div>
+                </div>
+            </section>
+
+            <!-- 23. CUSTOMER: MONTHLY REFILL REMINDERS VIEW -->
+            <section class="view-section" id="view-refills" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Monthly Refill Reminders</h1>
+                        <p>Automated reminders scheduled based on your medication dosage and course duration.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Active Medication Refill Schedules</h3>
+                    </div>
+                    <div id="refillRemindersContainer"></div>
+                </div>
+            </section>
+
+            <!-- 24. CUSTOMER: ORDER STATUS NOTIFICATIONS VIEW -->
+            <section class="view-section" id="view-notifications" style="display:none;">
+                <div class="view-header">
+                    <div class="view-header-titles">
+                        <h1>Order & Prescription Notifications</h1>
+                        <p>Real-time updates regarding clinical prescription approvals and doorstep delivery dispatches.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Notifications &amp; Clinical Reminders</h3>
+                    </div>
+                    <div id="customerNotificationsList"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     MODALS
+     ========================================================================== -->
+
+<!-- Medicine Modal (Add / Edit) -->
+<div class="modal-backdrop" id="medicineModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3 id="medicineModalTitle">Add Medicine</h3>
+            <button class="modal-close-btn" onclick="closeModal('medicineModal')">&times;</button>
+        </div>
+        <form id="medicineForm" onsubmit="saveMedicine(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="medName">Medicine Name *</label>
+                    <input type="text" class="form-control" id="medName" required placeholder="e.g. Paracetamol 650mg">
+                </div>
+                <div>
+                    <label class="form-label" for="medCategory">Category *</label>
+                    <input type="text" class="form-control" id="medCategory" required placeholder="e.g. Analgesic">
+                </div>
+                <div>
+                    <label class="form-label" for="medManufacturer">Manufacturer</label>
+                    <input type="text" class="form-control" id="medManufacturer" placeholder="e.g. Cipla">
+                </div>
+                <div>
+                    <label class="form-label" for="medPrice">Selling Price (₹) *</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="medPrice" required placeholder="0.00">
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+                    <input type="checkbox" id="medRxRequired" style="width:18px; height:18px; accent-color:var(--primary);">
+                    <label class="form-label" for="medRxRequired" style="margin-bottom:0; cursor:pointer;">Prescription Required</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('medicineModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveMedicine">Save Medicine</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Shop Modal (Add / Edit) -->
+<div class="modal-backdrop" id="shopModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3 id="shopModalTitle">Add Shop Branch</h3>
+            <button class="modal-close-btn" onclick="closeModal('shopModal')">&times;</button>
+        </div>
+        <form id="shopForm" onsubmit="saveShop(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="shopNameInput">Shop Branch Name *</label>
+                    <input type="text" class="form-control" id="shopNameInput" required placeholder="e.g. Nalam Pharmacy - Adyar">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="shopLocationInput">Location / Address *</label>
+                    <input type="text" class="form-control" id="shopLocationInput" required placeholder="e.g. LB Road, Adyar, Chennai">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="shopContactInput">Contact Number</label>
+                    <input type="text" class="form-control" id="shopContactInput" placeholder="e.g. 044-24901234">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('shopModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveShop">Save Branch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Salesperson Modal (Assign to Shop) -->
+<div class="modal-backdrop" id="salespersonModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3>Assign Salesperson to Shop</h3>
+            <button class="modal-close-btn" onclick="closeModal('salespersonModal')">&times;</button>
+        </div>
+        <form id="salespersonForm" onsubmit="saveSalesperson(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="spNameInput">Salesperson Name *</label>
+                    <input type="text" class="form-control" id="spNameInput" required placeholder="e.g. Anand Kumar">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="spShopSelect">Assign to Shop Branch *</label>
+                    <select class="form-control form-select" id="spShopSelect" required></select>
+                </div>
+                <div>
+                    <label class="form-label" for="spPhoneInput">Phone Number</label>
+                    <input type="text" class="form-control" id="spPhoneInput" placeholder="e.g. 9840112233">
+                </div>
+                <div>
+                    <label class="form-label" for="spPermissionsInput">Permissions</label>
+                    <input type="text" class="form-control" id="spPermissionsInput" value="BILLING,INVENTORY,PRESCRIPTION_VERIFY">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('salespersonModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Salesperson</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Stock Batch Modal (Add) -->
+<div class="modal-backdrop" id="stockModal">
+    <div class="modal-window" style="max-width: 620px;">
+        <div class="modal-header">
+            <h3>Add Stock Batch</h3>
+            <button class="modal-close-btn" onclick="closeModal('stockModal')">&times;</button>
+        </div>
+        <form id="stockForm" onsubmit="saveStock(event)">
+            <div class="form-grid">
+                <div>
+                    <label class="form-label" for="stockShopSelect">Shop Branch *</label>
+                    <select class="form-control form-select" id="stockShopSelect" required></select>
+                </div>
+                <div>
+                    <label class="form-label" for="stockMedicineSelect">Medicine *</label>
+                    <select class="form-control form-select" id="stockMedicineSelect" required></select>
+                </div>
+                <div>
+                    <label class="form-label" for="stockBatchNumber">Batch Number *</label>
+                    <input type="text" class="form-control" id="stockBatchNumber" required placeholder="e.g. BATCH-2026-X1">
+                </div>
+                <div>
+                    <label class="form-label" for="stockQuantity">Initial Quantity *</label>
+                    <input type="number" min="0" class="form-control" id="stockQuantity" required placeholder="e.g. 100">
+                </div>
+                <div>
+                    <label class="form-label" for="stockExpiryDate">Expiry Date *</label>
+                    <input type="date" class="form-control" id="stockExpiryDate" required>
+                </div>
+                <div>
+                    <label class="form-label" for="stockReorderLevel">Reorder Level *</label>
+                    <input type="number" min="0" class="form-control" id="stockReorderLevel" required value="10">
+                </div>
+                <div>
+                    <label class="form-label" for="stockRackNumber">Shelf Rack #</label>
+                    <input type="text" class="form-control" id="stockRackNumber" placeholder="e.g. RACK-A3">
+                </div>
+                <div>
+                    <label class="form-label" for="stockPurchasePrice">Unit Purchase Cost (₹) *</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="stockPurchasePrice" required placeholder="0.00">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('stockModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveStock">Save Batch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Adjust Stock Modal -->
+<div class="modal-backdrop" id="adjustModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3>Adjust Stock Quantity</h3>
+            <button class="modal-close-btn" onclick="closeModal('adjustModal')">&times;</button>
+        </div>
+        <p id="adjustBatchInfo" style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;"></p>
+        <form id="adjustForm" onsubmit="saveStockAdjustment(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="adjustDelta">Quantity Change (+ to receive, - to deduct) *</label>
+                    <input type="number" class="form-control" id="adjustDelta" required placeholder="e.g. +50 or -5">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="adjustReason">Adjustment Reason</label>
+                    <select class="form-control form-select" id="adjustReason">
+                        <option value="RECEIVED_NEW_SHIPMENT">Received New Stock Shipment (+)</option>
+                        <option value="DAMAGED_WRITE_OFF">Mark Damaged / Spilled (-)</option>
+                        <option value="EXPIRED_DISPOSAL">Mark Expired & Dispose (-)</option>
+                        <option value="INVENTORY_RECOUNT">Inventory Recount / Correction</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('adjustModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnSaveAdjust">Confirm Adjustment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Customer Modal (Add Customer) -->
+<div class="modal-backdrop" id="customerModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3>Add New Customer</h3>
+            <button class="modal-close-btn" onclick="closeModal('customerModal')">&times;</button>
+        </div>
+        <form id="customerForm" onsubmit="saveCustomer(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="custNameInput">Full Name *</label>
+                    <input type="text" class="form-control" id="custNameInput" required placeholder="e.g. Anandha Krishnan">
+                </div>
+                <div>
+                    <label class="form-label" for="custPhoneInput">Contact Phone *</label>
+                    <input type="tel" class="form-control" id="custPhoneInput" required placeholder="e.g. 9840123456">
+                </div>
+                <div>
+                    <label class="form-label" for="custEmailInput">Email Address</label>
+                    <input type="email" class="form-control" id="custEmailInput" placeholder="e.g. patient@example.com">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="custAddressInput">Delivery Address</label>
+                    <textarea class="form-control" id="custAddressInput" rows="2" placeholder="e.g. 42, Gandhi Road, T. Nagar, Chennai - 600017"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('customerModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Customer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Salesperson Account Modal (Admin provisions staff) -->
+<div class="modal-backdrop" id="staffAccountModal">
+    <div class="modal-window" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3>Provision Salesperson Login &amp; Permissions</h3>
+            <button class="modal-close-btn" onclick="closeModal('staffAccountModal')">&times;</button>
+        </div>
+        <form id="staffAccountForm" onsubmit="saveStaffAccount(event)">
+            <div class="form-grid">
+                <div>
+                    <label class="form-label" for="newStaffUsername">Login Username *</label>
+                    <input type="text" class="form-control" id="newStaffUsername" required placeholder="e.g. suresh">
+                </div>
+                <div>
+                    <label class="form-label" for="newStaffPassword">Initial Password *</label>
+                    <input type="password" class="form-control" id="newStaffPassword" required placeholder="••••••••">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="newStaffName">Full Name *</label>
+                    <input type="text" class="form-control" id="newStaffName" required placeholder="e.g. Suresh Kumar">
+                </div>
+                <div>
+                    <label class="form-label" for="newStaffShopSelect">Assign Store Branch *</label>
+                    <select class="form-control form-select" id="newStaffShopSelect" required></select>
+                </div>
+                <div>
+                    <label class="form-label" for="newStaffPhone">Phone Number</label>
+                    <input type="text" class="form-control" id="newStaffPhone" placeholder="e.g. 9840112233">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label">Granted Permissions</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+                        <label style="font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="permPosBilling" checked style="accent-color:var(--primary);"> Point of Sale (Billing)
+                        </label>
+                        <label style="font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="permRxVerify" checked style="accent-color:var(--primary);"> Validate Prescriptions
+                        </label>
+                        <label style="font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="permStockUpdate" checked style="accent-color:var(--primary);"> Update Stock Quantity
+                        </label>
+                        <label style="font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="permApplyDiscounts" checked style="accent-color:var(--primary);"> Apply Admin Discounts
+                        </label>
+                        <label style="font-size:13px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;">
+                            <input type="checkbox" id="permRefunds" checked style="accent-color:var(--primary);"> Process Returns &amp; Refunds
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('staffAccountModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Supplier Modal (Admin adds supplier) -->
+<div class="modal-backdrop" id="supplierModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3>Add Pharmaceutical Supplier</h3>
+            <button class="modal-close-btn" onclick="closeModal('supplierModal')">&times;</button>
+        </div>
+        <form id="supplierForm" onsubmit="saveSupplier(event)">
+            <div class="form-grid">
+                <div class="form-group-full">
+                    <label class="form-label" for="supNameInput">Company / Distributor Name *</label>
+                    <input type="text" class="form-control" id="supNameInput" required placeholder="e.g. Apex Pharma Distributors">
+                </div>
+                <div>
+                    <label class="form-label" for="supContactInput">Contact Person</label>
+                    <input type="text" class="form-control" id="supContactInput" placeholder="e.g. V. R. Murugan">
+                </div>
+                <div>
+                    <label class="form-label" for="supPhoneInput">Phone *</label>
+                    <input type="text" class="form-control" id="supPhoneInput" required placeholder="e.g. 044-28345678">
+                </div>
+                <div class="form-group-full">
+                    <label class="form-label" for="supPaymentTerms">Payment &amp; Credit Terms</label>
+                    <select class="form-control form-select" id="supPaymentTerms">
+                        <option value="Net 30 Days">Net 30 Days Credit</option>
+                        <option value="Net 15 Days">Net 15 Days Credit</option>
+                        <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+                        <option value="100% Advance Payment">100% Advance Payment</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('supplierModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Supplier</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Online Shopping Cart & Checkout Modal -->
+<div class="modal-backdrop" id="cartModal">
+    <div class="modal-window" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3>Patient Prescription Cart &amp; Checkout</h3>
+            <button class="modal-close-btn" onclick="closeModal('cartModal')">&times;</button>
+        </div>
+        <div id="cartModalBody">
+            <div id="cartItemsList" style="max-height: 240px; overflow-y: auto; margin-bottom: 16px;"></div>
+            
+            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:14px;">
+                    <span style="color:var(--text-secondary);">Subtotal:</span>
+                    <span style="color:#fff; font-weight:600;" id="cartSubtotalText">₹0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:14px;">
+                    <span style="color:var(--text-secondary);">Estimated GST (12%):</span>
+                    <span style="color:#fff;" id="cartTaxText">₹0.00</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px;">
+                    <span style="color:var(--text-secondary);">Delivery Charges:</span>
+                    <span style="color:var(--success);">FREE</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding-top:8px; border-top:1px dashed var(--border-color); font-size:16px;">
+                    <span style="color:#fff; font-weight:700;">Grand Total:</span>
+                    <span style="color:var(--success); font-weight:800; font-size:18px;" id="cartTotalText">₹0.00</span>
+                </div>
+            </div>
+
+            <form id="onlineCheckoutForm" onsubmit="handleOnlineCheckout(event)">
+                <div class="form-grid">
+                    <div class="form-group-full">
+                        <label class="form-label" for="checkoutAddress">Delivery Address *</label>
+                        <input type="text" class="form-control" id="checkoutAddress" required placeholder="No. 14, Gandhi Road, Chennai - 600004">
+                    </div>
+                    <div>
+                        <label class="form-label" for="checkoutPaymentMode">Payment Method *</label>
+                        <select class="form-control form-select" id="checkoutPaymentMode">
+                            <option value="UPI">UPI (Google Pay / PhonePe / Paytm)</option>
+                            <option value="CARD">Credit / Debit Card</option>
+                            <option value="NETBANKING">Net Banking</option>
+                            <option value="COD">Cash on Delivery</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="checkoutContact">Contact Number *</label>
+                        <input type="tel" class="form-control" id="checkoutContact" required placeholder="9840123456">
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding-top:16px; border-top:none;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('cartModal')">Continue Shopping</button>
+                    <button type="submit" class="btn btn-primary" id="btnPlaceOrder">Complete Order &amp; Pay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     PAYMENT CHECKOUT MODAL (POS Multi-Item Bill)
+     ============================================================ -->
+<div class="modal-overlay" id="paymentModal" style="display:none; z-index:2000;">
+    <div class="modal-box" style="max-width:680px; width:95%;">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-color); padding-bottom:16px; margin-bottom:0;">
+            <div>
+                <h2 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:4px;">Payment &amp; Checkout</h2>
+                <p style="font-size:13px; color:var(--text-secondary);">Review bill summary and confirm payment to complete the sale.</p>
+            </div>
+            <button type="button" class="modal-close" onclick="closeModal('paymentModal')" style="font-size:22px;">&times;</button>
+        </div>
+
+        <!-- Bill Summary -->
+        <div style="max-height:280px; overflow-y:auto; margin:16px 0; border:1px solid var(--border-color); border-radius:10px; background:rgba(15,23,42,0.6);">
+            <table class="data-table" id="paymentCartReview" style="font-size:13px;">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Batch</th>
+                        <th style="text-align:center;">Qty</th>
+                        <th style="text-align:right;">Unit Price</th>
+                        <th style="text-align:right;">Line Total</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentCartReviewBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Discount, Tax, Payment Mode -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:16px;">
+            <div>
+                <label class="form-label" for="payDiscount">Discount (&#8377;)</label>
+                <input type="number" min="0" step="0.50" value="0.00" class="form-control" id="payDiscount" oninput="recalcPaymentTotal()">
+            </div>
+            <div>
+                <label class="form-label" for="payTax">Tax / GST (&#8377;)</label>
+                <input type="number" min="0" step="0.50" value="0.00" class="form-control" id="payTax" oninput="recalcPaymentTotal()">
+            </div>
+            <div>
+                <label class="form-label" for="payMode">Payment Mode *</label>
+                <select class="form-control form-select" id="payMode">
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI / QR Code</option>
+                    <option value="CARD">Debit / Credit Card</option>
+                    <option value="NETBANKING">Net Banking</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- UPI QR Placeholder (shown when UPI selected) -->
+        <div id="upiQrBox" style="display:none; text-align:center; padding:16px; background:rgba(6,182,212,0.06); border:1px solid rgba(6,182,212,0.2); border-radius:10px; margin-bottom:16px;">
+            <div style="font-size:12px; color:var(--cyan-accent); font-weight:600; margin-bottom:10px;">Scan QR to Pay via UPI</div>
+            <!-- QR Visual Placeholder -->
+            <div style="width:120px; height:120px; margin:0 auto 10px; background:repeating-linear-gradient(45deg,rgba(255,255,255,0.06),rgba(255,255,255,0.06) 4px,transparent 4px,transparent 12px); border:3px solid rgba(6,182,212,0.4); border-radius:8px; display:flex; align-items:center; justify-content:center;">
+                <svg class="app-icon" style="width:40px; height:40px; color:var(--cyan-accent);" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">UPI ID: pharmacore@upi &bull; Amount auto-filled</div>
+        </div>
+
+        <!-- Total Summary Bar -->
+        <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:10px; padding:16px 20px; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="display:flex; gap:24px; font-size:13px; color:var(--text-secondary); margin-bottom:8px;">
+                        <span>Subtotal: <strong id="paySubtotalDisplay" style="color:#fff;">&#8377;0.00</strong></span>
+                        <span>Discount: <strong id="payDiscountDisplay" style="color:var(--danger);">-&#8377;0.00</strong></span>
+                        <span>Tax: <strong id="payTaxDisplay" style="color:var(--warning);">+&#8377;0.00</strong></span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-muted);" id="payItemCount">0 medicines across 0 line items</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Net Amount Due</div>
+                    <div id="payTotalDisplay" style="font-size:32px; font-weight:800; color:var(--success);">&#8377;0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; justify-content:flex-end; gap:12px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Back to Bill</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmPayment" onclick="submitPosSale()" style="min-width:200px; font-size:15px; font-weight:700;">
+                <svg class="app-icon" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Confirm &amp; Complete Sale
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Application Script -->
+<script th:src="@{/js/app.js}" src="/js/app.js"></script>
+
+</body>
+</html>
+
